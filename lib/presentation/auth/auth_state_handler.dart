@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../main.dart';
@@ -19,12 +20,19 @@ class AuthStateHandler extends StatefulWidget {
 class _AuthStateHandlerState extends State<AuthStateHandler> {
   bool _isLoading = true;
   String? _errorMessage;
+  StreamSubscription<AuthState>? _authSubscription;
 
   @override
   void initState() {
     super.initState();
     _checkSession();
     _listenToAuthChanges();
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
   }
 
   /// Check if user has an existing session
@@ -49,7 +57,7 @@ class _AuthStateHandlerState extends State<AuthStateHandler> {
 
   /// Listen to authentication state changes
   void _listenToAuthChanges() {
-    supabase.auth.onAuthStateChange.listen((data) {
+    _authSubscription = supabase.auth.onAuthStateChange.listen((data) {
       final event = data.event;
       final session = data.session;
 
@@ -116,9 +124,9 @@ class _AuthStateHandlerState extends State<AuthStateHandler> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.fitness_center, color: Colors.orange, size: 80),
-              SizedBox(height: 24),
-              Text(
+              const Icon(Icons.fitness_center, color: Colors.orange, size: 80),
+              const SizedBox(height: 24),
+              const Text(
                 'Fitness Pro',
                 style: TextStyle(
                   color: Colors.white,
@@ -126,10 +134,10 @@ class _AuthStateHandlerState extends State<AuthStateHandler> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(height: 40),
-              CircularProgressIndicator(color: Colors.orange),
-              SizedBox(height: 16),
-              Text(
+              const SizedBox(height: 40),
+              const CircularProgressIndicator(color: Colors.orange),
+              const SizedBox(height: 16),
+              const Text(
                 'Loading...',
                 style: TextStyle(color: Colors.grey, fontSize: 16),
               ),
@@ -145,13 +153,13 @@ class _AuthStateHandlerState extends State<AuthStateHandler> {
         backgroundColor: Colors.black,
         body: Center(
           child: Padding(
-            padding: EdgeInsets.all(24),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.error_outline, color: Colors.red, size: 80),
-                SizedBox(height: 24),
-                Text(
+                const Icon(Icons.error_outline, color: Colors.red, size: 80),
+                const SizedBox(height: 24),
+                const Text(
                   'Connection Error',
                   style: TextStyle(
                     color: Colors.white,
@@ -159,17 +167,17 @@ class _AuthStateHandlerState extends State<AuthStateHandler> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
                   _errorMessage!,
-                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                  style: const TextStyle(color: Colors.grey, fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 32),
+                const SizedBox(height: 32),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.orange,
-                    minimumSize: Size(200, 50),
+                    minimumSize: const Size(200, 50),
                   ),
                   onPressed: () {
                     setState(() {
@@ -178,12 +186,12 @@ class _AuthStateHandlerState extends State<AuthStateHandler> {
                     });
                     _checkSession();
                   },
-                  child: Text(
+                  child: const Text(
                     'Retry',
                     style: TextStyle(color: Colors.white, fontSize: 16),
                   ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 TextButton(
                   onPressed: () {
                     setState(() {
@@ -191,7 +199,7 @@ class _AuthStateHandlerState extends State<AuthStateHandler> {
                       _isLoading = false;
                     });
                   },
-                  child: Text(
+                  child: const Text(
                     'Go to Login',
                     style: TextStyle(color: Colors.orange),
                   ),
