@@ -3,13 +3,24 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
+import 'core/config/env_config.dart';
+import 'presentation/auth/auth_state_handler.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Load environment variables from .env file
+  await EnvConfig.load();
+  
+  // Validate configuration
+  EnvConfig.validate();
+  
+  // Initialize Supabase with environment variables
   await Supabase.initialize(
-    url: 'https://mwddneqvfwlmtpwbrvjo.supabase.co',
-    publishableKey: 'sb_publishable_W-OA5HlLqV72_TCzvuqD7w_x_C6kcYk',
+    url: EnvConfig.supabaseUrl,
+    publishableKey: EnvConfig.supabaseKey,
   );
+  
   runApp(const FitnessApp());
 }
 
@@ -22,7 +33,7 @@ class FitnessApp extends StatelessWidget {
     return MaterialApp(
       title: 'Fitness App',
       debugShowCheckedModeBanner: false,
-      home: LoginPage(),
+      home: const AuthStateHandler(), // Changed from LoginPage to AuthStateHandler
     );
   }
 }
@@ -446,8 +457,7 @@ class _ProfileTabState extends State<ProfileTab> {
             icon: Icon(Icons.logout, color: Colors.white),
             onPressed: () async {
               await supabase.auth.signOut();
-              if (mounted) Navigator.pushReplacement(context,
-                MaterialPageRoute(builder: (_) => LoginPage()));
+              // Navigation handled automatically by AuthStateHandler
             }),
         ],
       ),
@@ -1393,8 +1403,7 @@ class _CoachPageState extends State<CoachPage> {
             icon: Icon(Icons.logout, color: Colors.white),
             onPressed: () async {
               await supabase.auth.signOut();
-              if (mounted) Navigator.pushReplacement(context,
-                MaterialPageRoute(builder: (_) => LoginPage()));
+              // Navigation handled automatically by AuthStateHandler
             }),
         ],
       ),
