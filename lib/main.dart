@@ -39,6 +39,8 @@ class FitnessApp extends StatelessWidget {
 }
 
 class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
@@ -79,16 +81,20 @@ class _LoginPageState extends State<LoginPage> {
       } else {
         String username = usernameController.text.trim().toLowerCase();
         if (username.isEmpty || emailController.text.trim().isEmpty) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Please fill all fields.')));
+          }
           setState(() => isLoading = false);
           return;
         }
         final existing = await supabase.from('profiles')
           .select('id').eq('username', username);
         if (existing.isNotEmpty) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Username already taken.')));
+          }
           setState(() => isLoading = false);
           return;
         }
@@ -109,8 +115,10 @@ class _LoginPageState extends State<LoginPage> {
         }
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')));
+      }
     }
     if (mounted) setState(() => isLoading = false);
   }
@@ -220,7 +228,7 @@ class RoleButton extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  const RoleButton({required this.label, required this.selected, required this.onTap});
+  const RoleButton({super.key, required this.label, required this.selected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -239,7 +247,7 @@ class RoleButton extends StatelessWidget {
 class ClientHomePage extends StatefulWidget {
   final String userId;
   final String username;
-  const ClientHomePage({required this.userId, required this.username});
+  const ClientHomePage({super.key, required this.userId, required this.username});
 
   @override
   State<ClientHomePage> createState() => _ClientHomePageState();
@@ -309,7 +317,7 @@ class ProfileTab extends StatefulWidget {
   final String username;
   final Map<String, dynamic> profileData;
   final Function(Map<String, dynamic>) onUpdate;
-  const ProfileTab({required this.userId, required this.username,
+  const ProfileTab({super.key, required this.userId, required this.username,
     required this.profileData, required this.onUpdate});
 
   @override
@@ -351,11 +359,15 @@ class _ProfileTabState extends State<ProfileTab> {
       final url = supabase.storage.from('avatars').getPublicUrl(fileName);
       await widget.onUpdate({'avatar_url': url});
       setState(() => avatarUrl = url);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Photo updated!')));
+      }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')));
+      }
     }
     if (mounted) setState(() => isUploadingImage = false);
   }
@@ -420,8 +432,10 @@ class _ProfileTabState extends State<ProfileTab> {
               final existing = await supabase.from('coach_clients')
                 .select().eq('coach_id', coachId).eq('client_id', widget.userId);
               if (existing.isNotEmpty) {
-                if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Request already sent!')));
+                }
                 setState(() => isLinking = false);
                 return;
               }
@@ -431,11 +445,15 @@ class _ProfileTabState extends State<ProfileTab> {
                 'status': 'pending',
               });
               await widget.onUpdate({'linked_coach_id': coachId});
-              if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Request sent! Waiting for coach approval.')));
+              }
             } catch (e) {
-              if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Invalid code. Try again.')));
+              }
             }
             if (mounted) setState(() => isLinking = false);
           },
@@ -557,7 +575,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
 class WorkoutTab extends StatefulWidget {
   final String userId;
-  const WorkoutTab({required this.userId});
+  const WorkoutTab({super.key, required this.userId});
 
   @override
   State<WorkoutTab> createState() => _WorkoutTabState();
@@ -716,8 +734,10 @@ class _WorkoutTabState extends State<WorkoutTab> {
       builder: (context, snapshot) {
         if (!snapshot.hasData) return Center(child: CircularProgressIndicator(color: Colors.orange));
         final days = snapshot.data as List;
-        if (days.isEmpty) return Center(child: Text('No exercises for this day yet!',
+        if (days.isEmpty) {
+          return Center(child: Text('No exercises for this day yet!',
           style: TextStyle(color: Colors.grey, fontSize: 16)));
+        }
         final day = days.first;
         final exercises = day['exercises'] as List? ?? [];
         final muscles = (day['muscles'] as List?)?.join(' + ') ?? '';
@@ -834,7 +854,7 @@ class ExerciseCard extends StatefulWidget {
   final double weight;
   final String? imageUrl;
   final String exerciseId;
-  const ExerciseCard({required this.name, required this.sets, required this.reps,
+  const ExerciseCard({super.key, required this.name, required this.sets, required this.reps,
     required this.weight, this.imageUrl, required this.exerciseId});
 
   @override
@@ -878,7 +898,7 @@ class _ExerciseCardState extends State<ExerciseCard> {
 
 class WorkoutSetupPage extends StatefulWidget {
   final String userId;
-  const WorkoutSetupPage({required this.userId});
+  const WorkoutSetupPage({super.key, required this.userId});
 
   @override
   State<WorkoutSetupPage> createState() => _WorkoutSetupPageState();
@@ -996,8 +1016,11 @@ class _WorkoutSetupPageState extends State<WorkoutSetupPage> {
               final selected = selectedMuscles[currentSetupDay - 1].contains(m);
               return GestureDetector(
                 onTap: () => setState(() {
-                  if (selected) selectedMuscles[currentSetupDay - 1].remove(m);
-                  else selectedMuscles[currentSetupDay - 1].add(m);
+                  if (selected) {
+                    selectedMuscles[currentSetupDay - 1].remove(m);
+                  } else {
+                    selectedMuscles[currentSetupDay - 1].add(m);
+                  }
                 }),
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
@@ -1137,7 +1160,7 @@ class _WorkoutSetupPageState extends State<WorkoutSetupPage> {
 class NutritionTab extends StatefulWidget {
   final String userId;
   final Map<String, dynamic> profileData;
-  const NutritionTab({required this.userId, required this.profileData});
+  const NutritionTab({super.key, required this.userId, required this.profileData});
 
   @override
   State<NutritionTab> createState() => _NutritionTabState();
@@ -1316,7 +1339,7 @@ class _NutritionTabState extends State<NutritionTab> {
 class MacroCard extends StatelessWidget {
   final String label, value;
   final Color color;
-  const MacroCard({required this.label, required this.value, required this.color});
+  const MacroCard({super.key, required this.label, required this.value, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -1336,6 +1359,8 @@ class MacroCard extends StatelessWidget {
 }
 
 class CoachPage extends StatefulWidget {
+  const CoachPage({super.key});
+
   @override
   State<CoachPage> createState() => _CoachPageState();
 }
@@ -1364,10 +1389,12 @@ class _CoachPageState extends State<CoachPage> {
       }
       final clientLinks = await supabase.from('coach_clients')
         .select('*, profiles!client_id(*)').eq('coach_id', userId);
-      if (mounted) setState(() {
+      if (mounted) {
+        setState(() {
         clients = List<Map<String, dynamic>>.from(clientLinks);
         isLoading = false;
       });
+      }
     } catch (e) {
       if (mounted) setState(() => isLoading = false);
     }
